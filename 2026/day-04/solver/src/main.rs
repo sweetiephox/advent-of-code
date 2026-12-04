@@ -2,7 +2,7 @@ use std::env;
 use std::fs;
 use std::io;
 
-// bitmask for each color
+// bitflag for each color
 const WILD:   u8 = 1 << 0; // 0000 0001
 const RED:    u8 = 1 << 1; // 0000 0010
 const ORANGE: u8 = 1 << 2; // 0000 0100
@@ -11,7 +11,7 @@ const GREEN:  u8 = 1 << 4; // 0001 0000
 const BLUE:   u8 = 1 << 5; // 0010 0000
 const VIOLET: u8 = 1 << 6; // 0100 0000
 
-// only color bits, skipping wildcard
+// bitmask for colors only, skipping wildcard
 const COLORS: u8 = 0b0111_1110;
 
 fn parse(path: &str) -> Result<Vec<Vec<u8>>, io::Error> {
@@ -72,9 +72,9 @@ fn solve(barcodes: &[Vec<u8>], joined: bool) -> u32 {
                 //
                 // after second pass (j from 4 to 5 - only 2 slider values filled)
                 // slider = 0000 0011, 0010 0100, 0000 1000
-
                 slider[j % i] |= color;
             }
+
             if slider.iter().all(|&s| (s & COLORS).count_ones() <= 1) {
                 // based on slider we've made before, search for collisions:
                 // since each color is a bit flag, in bits 2-7 (-XXX XXX-) should be ONLY single `1`
@@ -87,7 +87,7 @@ fn solve(barcodes: &[Vec<u8>], joined: bool) -> u32 {
                 count += i as u32;
 
                 // since we're searching for lowest possible slider, while iterating from 1 to barcode.len()
-                // exit of first found slider that passes the check
+                // exit on first found slider that passes the check
                 break;
             }
         }
